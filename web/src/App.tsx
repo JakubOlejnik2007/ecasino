@@ -3,9 +3,12 @@ import Home from './pages/Home'
 import About from './pages/About'
 import Dashboard from './pages/Dashboard'
 import RequireAuth from './components/RequireAuth'
+import { useAuth } from './auth/AuthProvider'
 import keycloak from './auth/keycloak'
 
 export default function App() {
+  const { user, loading } = useAuth()
+  
   return (
     <BrowserRouter>
       <nav>
@@ -16,7 +19,9 @@ export default function App() {
         <Link to="/dashboard">Dashboard</Link>
         {' | '}
 
-        {keycloak.authenticated ? (
+        {loading ? (
+          <span>Ładowanie...</span>
+        ) : user ? (
           <button onClick={() => keycloak.logout()}>
             Logout
           </button>
@@ -29,9 +34,7 @@ export default function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
-
         <Route path="/about" element={<About />} />
-
         <Route
           path="/dashboard"
           element={

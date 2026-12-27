@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import keycloak from './auth/keycloak'
 import './index.css'
+import { AuthProvider } from './auth/AuthProvider'
 
 async function bootstrap() {
   try {
@@ -15,7 +16,9 @@ async function bootstrap() {
 
     ReactDOM.createRoot(document.getElementById('root')!).render(
       <React.StrictMode>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </React.StrictMode>
     )
   } catch (error) {

@@ -7,19 +7,11 @@ const JWKS = createRemoteJWKSet(
     new URL(`${issuer}/protocol/openid-connect/certs`)
 );
 
-export interface AuthenticatedRequest extends Request {
-    user?: {
-        sub: string;
-        username?: string;
-        email?: string;
-    };
-}
-
 export async function authenticate(
-    req: AuthenticatedRequest,
+    req: Request,
     res: Response,
     next: NextFunction
-) {
+): Promise<void> {
     try {
         const authorization = req.headers.authorization;
 
@@ -36,15 +28,24 @@ export async function authenticate(
             algorithms: ["RS256"]
         });
 
-        if (typeof payload.sub !== "string") {
+        if (
+            typeof payload.sub !== "string" ||
+            typeof payload.preferred_username !== "string" ||
+            typeof payload.email !== "string" ||
+            typeof payload.email_verified !== "boolean" ||
+            !payload.sub ||
+            !payload.preferred_username ||
+            !payload.email
+        ) {
             res.status(401).json({ error: "Invalid token" });
             return;
         }
 
         req.user = {
             sub: payload.sub,
-            username: payload.preferred_username as string | undefined,
-            email: payload.email as string | undefined
+            username: payload.preferred_username,
+            email: payload.email,
+            emailVerified: payload.email_verified
         };
 
         next();

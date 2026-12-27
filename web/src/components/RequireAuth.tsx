@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useAuth } from '../auth/AuthProvider'
 import keycloak from '../auth/keycloak'
 
 interface Props {
@@ -6,18 +7,17 @@ interface Props {
 }
 
 export default function RequireAuth({ children }: Props) {
-    const loginStarted = useRef(false)
+    const { user, loading } = useAuth()
 
     useEffect(() => {
-        if (!keycloak.authenticated && !loginStarted.current) {
-            loginStarted.current = true
+        if (!loading && !user) {
             void keycloak.login({
                 redirectUri: window.location.href
             })
         }
-    }, [])
+    }, [loading, user])
 
-    if (!keycloak.authenticated) {
+    if (loading || !user) {
         return <p>Przekierowywanie do logowania...</p>
     }
 
